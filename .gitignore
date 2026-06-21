@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode project generated from project.yml by xcodegen
+Zwitsch.xcodeproj/
+
+# Build output and derived data
+build/
+DerivedData/
+*.app
+
+# Xcode user state and per-user data
+*.xcuserstate
+*.xcuserdatad
+xcuserdata/
+
+# Swift Package Manager
+.swiftpm/
+.build/
+Package.resolved
+
+# Project-local Claude configuration (machine-specific, not for distribution)
+.claude/
+
+# Editor and tooling artifacts
+*.swp
+*~
+.idea/
+.vscode/

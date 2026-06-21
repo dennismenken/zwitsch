@@ -1,0 +1,42 @@
+name: Lint
+
+# swift-format lint, wired but manual-only for now (workflow_dispatch).
+#
+# Unlike the build job, linting does not need the macOS 26 SDK: swift-format
+# only parses the Swift sources, so this job can run green on current runner
+# images. It is kept on a manual trigger for now by project choice. To run it
+# automatically, add `push:` and `pull_request:` triggers below.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: swift-format lint
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        # swift-format ships with the Xcode toolchain; any recent stable Xcode
+        # provides it, so this step does not depend on Xcode 26.2 here.
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show swift-format version
+        run: swift format --version
+
+      - name: Lint
+        # Strict mode exits non-zero on any finding. Configuration is in
+        # .swift-format at the repository root.
+        run: make lint

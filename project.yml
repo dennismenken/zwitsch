@@ -1,0 +1,64 @@
+name: Zwitsch
+
+options:
+  bundleIdPrefix: de.init4
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+
+packages:
+  Markdown:
+    url: https://github.com/apple/swift-markdown.git
+    branch: release/6.0
+
+targets:
+  Zwitsch:
+    type: application
+    platform: macOS
+    sources:
+      - Sources
+    dependencies:
+      - package: Markdown
+        product: Markdown
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.init4.Zwitsch
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: Sources/App/Info.plist
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        ENABLE_HARDENED_RUNTIME: "NO"
+        ENABLE_APP_SANDBOX: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Sources/App/App.entitlements
+
+  ZwitschTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests
+    dependencies:
+      - target: Zwitsch
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        SWIFT_STRICT_CONCURRENCY: complete
+        GENERATE_INFOPLIST_FILE: "YES"
+        PRODUCT_BUNDLE_IDENTIFIER: de.init4.ZwitschTests
+
+schemes:
+  Zwitsch:
+    build:
+      targets:
+        Zwitsch: all
+        ZwitschTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ZwitschTests

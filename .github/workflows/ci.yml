@@ -1,0 +1,69 @@
+name: CI
+
+# Continuous integration for Zwitsch.
+#
+# IMPORTANT TOOLCHAIN CONSTRAINT (please read before relying on this job):
+#
+# Zwitsch targets macOS 26.0 and is built with Swift 6.2 using Xcode 26.2,
+# which ships the macOS 26 SDK. This workflow can only pass once the GitHub
+# Actions runner actually provides that toolchain. As long as `macos-latest`
+# points at an image whose newest installed Xcode is older than 26.2 (and
+# therefore lacks the macOS 26 SDK), the build and test steps below will fail
+# because the deployment target cannot be satisfied.
+#
+# This is a known and expected limitation, not a project bug. When a runner
+# image with Xcode 26.2 / the macOS 26 SDK becomes available, this job is
+# expected to go green without further changes. Until then, adjust the job as
+# needed for your environment, for example by:
+#   - pinning `runs-on` to a specific image that ships Xcode 26.2, and/or
+#   - pinning the `xcode-version` input below to an exact `26.2.x` value.
+#
+# We intentionally use `macos-latest` rather than naming a specific image as a
+# guaranteed fact, since image availability changes over time and we do not
+# want to assert a runner label that may not exist.
+
+# Manual trigger only for now. The build needs Xcode 26.2 / the macOS 26 SDK
+# (see the toolchain note above), which the hosted runners do not yet provide,
+# so automatic push or pull_request runs would be red. Re-enable the triggers
+# below once a runner image ships that toolchain.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        # Selects the newest stable Xcode the runner provides. The project
+        # requires Xcode 26.2 (macOS 26 SDK); see the note at the top of this
+        # file. If the runner does not yet offer that version, the subsequent
+        # steps will fail until it does.
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show Xcode and Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Run tests
+        # `make test` runs `bash scripts/build.sh --test`, which generates the
+        # Xcode project via xcodegen and then runs the Swift Testing suite
+        # through xcodebuild.
+        run: make test
