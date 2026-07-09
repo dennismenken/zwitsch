@@ -33,3 +33,5 @@ Package.resolved
 *~
 .idea/
 .vscode/
+# vord — projektbezogene App-Daten (Notizen, SSH-Verbindungen, Snippets)
+.vord/
