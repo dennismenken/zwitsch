@@ -26,16 +26,14 @@ final class PanelWindowController: NSObject, NSWindowDelegate {
         content: () -> AnyView
     ) {
         if let existing = open[id] {
-            existing.window.makeKeyAndOrderFront(nil)
-            NSApp.activate()
+            AppActivation.present(existing.window)
             return
         }
         let controller = PanelWindowController(
             id: id, title: title, size: size, minSize: minSize, content: content()
         )
         open[id] = controller
-        controller.window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
+        AppActivation.present(controller.window)
     }
 
     /// Closes the window for `id`, if open.
@@ -59,6 +57,7 @@ final class PanelWindowController: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
+        AppActivation.windowWillClose(window)
         PanelWindowController.open[id] = nil
     }
 }

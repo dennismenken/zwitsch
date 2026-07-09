@@ -13,6 +13,14 @@ final class EditorSplitView: NSSplitView {
     private let sourceContainer: NSView
     private let previewScrollView: NSScrollView
 
+    /// Strongly held delegate helper. `NSSplitView.delegate` is weak, and the
+    /// split view must never be its own delegate: AppKit's internal
+    /// `respondsToSelector:` override consults the delegate, so a self-delegate
+    /// recurses endlessly as soon as the responder chain is probed (menu
+    /// validation does this on every key equivalent) and crashes with a stack
+    /// overflow.
+    private let paneConstraints = PaneWidthConstraint()
+
     init(frame frameRect: NSRect, fontSize: CGFloat = MarkdownHighlighter.defaultBaseSize) {
         let source = SourceTextView.makeScrollable(fontSize: fontSize)
         let preview = PreviewTextView.makeScrollable()
@@ -33,7 +41,7 @@ final class EditorSplitView: NSSplitView {
         isVertical = true
         dividerStyle = .thin
         arrangesAllSubviews = true
-        delegate = self
+        delegate = paneConstraints
         addArrangedSubview(sourceContainer)
         addArrangedSubview(previewScrollView)
         setHoldingPriority(.defaultLow, forSubviewAt: 0)
@@ -57,15 +65,16 @@ final class EditorSplitView: NSSplitView {
 
 // MARK: - NSSplitViewDelegate
 
-extension EditorSplitView: NSSplitViewDelegate {
-    /// Keeps both panes at least `minimum` points wide.
+/// Keeps both panes of the split view at least a minimum width.
+@MainActor
+private final class PaneWidthConstraint: NSObject, NSSplitViewDelegate {
     func splitView(
         _ splitView: NSSplitView,
         constrainSplitPosition proposedPosition: CGFloat,
         ofSubviewAt dividerIndex: Int
     ) -> CGFloat {
         let minimum: CGFloat = 240
-        let maximum = bounds.width - minimum
+        let maximum = splitView.bounds.width - minimum
         guard maximum > minimum else { return proposedPosition }
         return min(max(minimum, proposedPosition), maximum)
     }

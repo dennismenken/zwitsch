@@ -2,9 +2,11 @@ import AppKit
 
 /// Application delegate.
 ///
-/// As an `LSUIElement` menu bar app, the process must not present a Dock icon or
-/// a standard menu. The delegate enforces the accessory activation policy and
-/// owns process-wide lifecycle wiring such as the active-file drift watcher.
+/// As an `LSUIElement` menu bar app, the process starts as an accessory without
+/// a Dock icon. While real windows are open, `AppActivation` temporarily
+/// switches the app to the regular policy so it appears in the Dock. The
+/// delegate enforces the initial accessory policy and owns process-wide
+/// lifecycle wiring such as the active-file drift watcher.
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Shared library instance used across the menu bar and editor surfaces.

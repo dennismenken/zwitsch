@@ -57,15 +57,17 @@ final class EditorWindowController: NSWindowController {
     static func show(profileID: UUID, library: ProfileLibrary, settings: Settings) -> EditorWindowController {
         if let existing = openControllers[profileID] {
             existing.showWindow(nil)
-            existing.window?.makeKeyAndOrderFront(nil)
-            NSApp.activate()
+            if let window = existing.window {
+                AppActivation.present(window)
+            }
             return existing
         }
         let controller = EditorWindowController(profileID: profileID, library: library, settings: settings)
         openControllers[profileID] = controller
         controller.showWindow(nil)
-        controller.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate()
+        if let window = controller.window {
+            AppActivation.present(window)
+        }
         return controller
     }
 
@@ -314,7 +316,7 @@ final class EditorWindowController: NSWindowController {
 
     @objc private func showVersions(_ sender: Any?) {
         if let existing = versionsWindow {
-            existing.makeKeyAndOrderFront(nil)
+            AppActivation.present(existing)
             return
         }
         let hosting = NSHostingController(
@@ -337,7 +339,7 @@ final class EditorWindowController: NSWindowController {
         window.delegate = self
         window.isReleasedWhenClosed = false
         versionsWindow = window
-        window.makeKeyAndOrderFront(nil)
+        AppActivation.present(window)
         if let parent = self.window {
             parent.addChildWindow(window, ordered: .above)
         }
@@ -483,6 +485,7 @@ extension EditorWindowController: NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         guard let closing = notification.object as? NSWindow else { return }
+        AppActivation.windowWillClose(closing)
         if closing == versionsWindow {
             window?.removeChildWindow(closing)
             versionsWindow = nil
